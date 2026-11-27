@@ -155,8 +155,16 @@ App.page('undangan', async function (view, params) {
   /** Blast ke WA tiap PJ: 1 pesan siap-teruskan per tamu yang dipegang (+ pengantar berisi urutan tamu). */
   const tamuMilikPJ = (p, hanyaBelum) => D.tamu.filter((t) => pjCocokJS(t.PJUndang, p) && (!hanyaBelum || !SUDAH.includes(t.StatusUndangan)) && t.StatusUndangan !== 'Tidak Hadir')
     .sort((a, b) => ['VVIP', 'VIP', 'DOSEN', 'UMUM'].indexOf(a.Kategori) - ['VVIP', 'VIP', 'DOSEN', 'UMUM'].indexOf(b.Kategori) || (Number(a.Urutan) || 999) - (Number(b.Urutan) || 999) || String(a.Nama).localeCompare(String(b.Nama)));
-  const normNm = (s) => { s = String(s || '').toLowerCase().replace(/[^a-z0-9@._\s-]/g, ' ').replace(/[._-]/g, ' ').replace(/\s+/g, ' ').trim(); let l; do { l = s; s = s.replace(/^(ust(a?dz(ah)?)?|uzt|ustdz|kh|dr|drs|dra|h|hj|prof|ir|bpk|bapak|ibu|bu|pak|sdr|sdri|syaikh|syekh|habib)\s+/, ''); } while (s !== l); return s; };
-  const pjCocokJS = (pjUndang, p) => { const nm = normNm(p.nama), em = String(p.email || '').toLowerCase(); return String(pjUndang || '').split(/\s*(?:[,;\/&+]|\bdan\b)\s*/i).some((b) => { if (!b) return false; if (em && b.trim().toLowerCase() === em) return true; const x = normNm(b); return !!x && !!nm && (x === nm || (nm.indexOf(' ') > -1 && (' ' + x + ' ').indexOf(' ' + nm + ' ') > -1)); }); };
+  // sama persis dengan pjCocok_ di Undangan.gs (v1.3.1: nama PJ bergelar ber-koma dikenali)
+  const normNm = (s) => { s = String(s || '').toLowerCase().replace(/['\u2018\u2019`\u02bc"]/g, '').replace(/[^a-z0-9@\s]/g, ' ').replace(/\s+/g, ' ').trim(); let l; do { l = s; s = s.replace(/^(ust(a?dz(ah)?)?|uzt|ustdz|kh|dr|drs|dra|h|hj|prof|ir|bpk|bapak|ibu|bu|pak|sdr|sdri|syaikh|syekh|habib)\s+/, ''); } while (s !== l); return s; };
+  const intiNm = (s) => normNm(String(s || '').split(',')[0]);
+  const cocokNm = (b, n) => !!b && !!n && (b === n || (n.indexOf(' ') > -1 && (' ' + b + ' ').indexOf(' ' + n + ' ') > -1) || (b.indexOf(' ') > -1 && n.indexOf(b + ' ') === 0 && n.slice(b.length + 1).split(' ').every((x) => x.length <= 4)));
+  const pjCocokJS = (pjUndang, p) => {
+    if (!pjUndang) return false;
+    const nm = normNm(p.nama), inti = intiNm(p.nama), em = String(p.email || '').toLowerCase(), utuh = normNm(pjUndang);
+    if (utuh && (utuh === nm || utuh === inti)) return true;
+    return String(pjUndang).split(/\s*(?:[,;\/&+]|\bdan\b)\s*/i).some((b) => { if (!b) return false; if (em && b.trim().toLowerCase() === em) return true; const x = normNm(b); return cocokNm(x, nm) || cocokNm(x, inti); });
+  };
   function kirimKePJ() {
     const b = document.createElement('div'), PJ = D.pj;
     b.innerHTML = (D.kanal.wa ? '' : '<div class="notice bad mb">' + ic('error') + '<div>WhatsApp (Fonnte) belum aktif. Superadmin: <b>Pengaturan → Notifikasi</b>.</div></div>') +
