@@ -64,6 +64,32 @@ App.page('undangan', async function (view, params) {
     return renderPanduan(isiEl, true);
   }
 
+  /* ------------------------------------------------------------ v1.3.1: alasan gagal WhatsApp + kirim ulang */
+  function solusiWA(a) {
+    a = String(a || '');
+    if (/disconnect|device|connect|perangkat|terputus/i.test(a)) return 'Solusi: buka <b>fonnte.com → Device</b>, pastikan status <b>Connected</b> (bila terputus: <b>Connect</b> lalu scan QR dengan HP pengirim). HP pengirim harus menyala & tersambung internet. Setelah itu tekan <b>Kirim ulang</b>.';
+    if (/quota|kuota/i.test(a)) return 'Solusi: kuota pesan Fonnte habis / kurang. Isi ulang atau naikkan paket di <b>fonnte.com</b>, lalu tekan <b>Kirim ulang</b>.';
+    if (/token|unauthori|belong/i.test(a)) return 'Solusi: token Fonnte salah atau milik perangkat lain. Superadmin: <b>Pengaturan → Notifikasi</b> → tempel token dari <b>fonnte.com → Device → Token</b>, simpan, lalu <b>Kirim ulang</b>.';
+    if (/package|paket|expired|kedaluwarsa/i.test(a)) return 'Solusi: paket Fonnte kedaluwarsa / tidak mendukung. Perpanjang paket di <b>fonnte.com</b>, lalu <b>Kirim ulang</b>.';
+    if (/target|invalid number|nomor/i.test(a)) return 'Solusi: nomor WhatsApp tujuan tidak valid. Periksa No. WA di Master Data, lalu <b>Kirim ulang</b>.';
+    return 'Solusi: periksa <b>fonnte.com → Device</b> (Connected, kuota cukup) dan menu <b>WhatsApp &amp; CRM → Antrean</b> untuk rinciannya, lalu tekan <b>Kirim ulang</b>.';
+  }
+  function bannerGagal(jenis) {
+    const G = D.gagal; if (!G || !G[jenis]) return '';
+    const al = Object.keys(G.alasan || {}).sort((a, b) => G.alasan[b] - G.alasan[a]), utama = (D.gangguanWA && D.gangguanWA.alasan) || al[0] || '';
+    return '<div class="notice bad mb" style="align-items:flex-start">' + ic('error') + '<div style="flex:1"><b>' + G[jenis] + ' pesan ' + (jenis === 'pj' ? 'ke WhatsApp PJ' : 'undangan wisudawan') + ' gagal terkirim.</b> Alasan dari Fonnte: <i>' + esc(utama || 'tanpa keterangan') + '</i>' +
+      (al.length > 1 ? ' <span class="tiny">(+' + (al.length - 1) + ' alasan lain)</span>' : '') + '<div class="small mt">' + solusiWA(utama) + '</div>' +
+      '<div class="row mt" style="gap:8px"><button class="btn sm dark" type="button" data-ulang="' + jenis + '">' + ic('replay') + 'Kirim ulang ' + G[jenis] + ' pesan</button>' + (D.saya.sa ? '<button class="btn sm" type="button" data-cekwa>' + ic('smartphone') + 'Cek perangkat WhatsApp</button><span data-cekwainfo class="small"></span>' : '') + '</div></div></div>';
+  }
+  async function cekWA(btn) {
+    const box = btn.parentNode.querySelector('[data-cekwainfo]'); btn.disabled = true;
+    const d = await API.read('wa.device', {}, { fresh: true }); btn.disabled = false;
+    if (!box) return;
+    if (!d.success) { box.innerHTML = '<span class="pill bad">' + esc(d.message) + '</span>'; return; }
+    const st = String(d.data.device_status || d.data.status || '-'), ok = /^connect/i.test(st) && !/disconnect/i.test(st);
+    box.innerHTML = pill(ok ? 'Perangkat terhubung' : 'Perangkat: ' + st, ok ? 'ok' : 'bad') + ' ' + esc([d.data.device, d.data.package, d.data.quota != null ? 'kuota ' + d.data.quota : '', d.data.expired ? 'aktif s.d. ' + d.data.expired : ''].filter(Boolean).join(' · '));
+  }
+
   /* ============================================================ TAB TAMU */
   function tamuTersaring() {
     const pjAktif = fPJ == null ? (D.saya.kelola && !D.tamu.some((t) => t.milik) ? '' : D.tamu.some((t) => t.milik) ? '__saya' : '') : fPJ;
@@ -81,6 +107,7 @@ App.page('undangan', async function (view, params) {
       (!D.saya.semua ? '<div class="card yellow mb"><div class="row sb"><div><b>' + ic('waving_hand') + ' Halo, ' + esc(D.saya.nama) + '</b><div class="small">Anda PJ untuk <b>' + T.length + ' tamu</b>. Tekan <b>Kirim WA</b> — pesan & tautan QR tamu terisi otomatis, tinggal kirim dari WhatsApp Anda. Bila panitia sudah mengirim pesan ke WhatsApp Anda, cukup <b>teruskan</b> lalu centang ' + ic('check') + '.</div></div>' +
         '<div style="min-width:160px"><div class="small b">' + (T.length - belum) + ' / ' + T.length + ' terkirim</div><div style="height:8px;background:#fff;border-radius:99px;border:1px solid var(--ink);overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:' + (T.length ? Math.round((T.length - belum) / T.length * 100) : 0) + '%;background:var(--ink)"></i></div></div></div></div>' : '') +
       (T.length && T.some((t) => !t.Token) ? '<div class="notice info mb">' + ic('qr_code_2') + '<div>Menyiapkan QR untuk tamu yang belum punya…</div></div>' : '') +
+      bannerGagal('pj') +
       (!base().startsWith('https://') && !/127\.0\.0\.1|localhost/.test(base()) ? '<div class="notice mb">' + ic('link') + '<div>Alamat aplikasi belum HTTPS. Superadmin: isi <b>APP_URL</b> di Pengaturan → Umum agar tautan undangan benar.</div></div>' : '') +
       '<div class="grid g4 mb g-hp2">' + [['Total tamu', T.length, 'groups', ''], ['Belum dikirim', belum, 'schedule_send', 'Belum'], ['Terkirim', n((t) => t.StatusUndangan === 'Terkirim'), 'check', 'Terkirim'], ['Konfirmasi hadir', n((t) => t.StatusUndangan === 'Konfirmasi' || t.StatusUndangan === 'Hadir'), 'event_available', 'Konfirmasi']]
         .map((x) => '<button class="card flat" data-fs="' + x[3] + '" style="text-align:left;cursor:pointer;padding:12px 14px;' + (fStatus === x[3] ? 'border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)' : '') + '"><div class="small muted">' + ic(x[2]) + ' ' + x[0] + '</div><div style="font-size:24px;font-weight:700" class="num">' + angka(x[1]) + '</div></button>').join('') + '</div>' +
@@ -99,7 +126,7 @@ App.page('undangan', async function (view, params) {
       '<div class="ulist">' + vis.map((t) => '<div class="uitem' + (SUDAH.includes(t.StatusUndangan) ? ' done' : '') + '" data-id="' + esc(t.TamuID) + '">' +
         (kel ? '<input type="checkbox" data-pt="' + esc(t.TamuID) + '"' + (pilihT.has(t.TamuID) ? ' checked' : '') + ' aria-label="Pilih ' + esc(t.Nama) + '">' : '<span class="av sm">' + esc(SW.inisial(t.Nama)) + '</span>') +
         '<div style="min-width:0"><div class="nm">' + esc(t.Nama) + '</div><div class="sub">' + esc([t.Jabatan, t.Instansi].filter(Boolean).join(' · ') || '—') + '</div>' +
-        '<div class="row" style="gap:4px;margin-top:4px">' + pill(KAT[t.Kategori] || t.Kategori, KATW[t.Kategori]) + pill(t.StatusUndangan || 'Belum') + (t.NoWA ? '<span class="tiny muted">' + ic('call') + esc(t.NoWA) + '</span>' : '<span class="tiny" style="color:var(--warn)">tanpa no. WA</span>') + (kel && t.PJUndang ? '<span class="tiny muted">· PJ ' + esc(t.PJUndang) + '</span>' : '') + (t.kePJ ? pill(t.kePJ === 'Terkirim' ? 'sudah di WA PJ' : t.kePJ === 'Gagal' ? 'gagal ke WA PJ' : 'antre ke WA PJ', t.kePJ === 'Terkirim' ? 'info' : t.kePJ === 'Gagal' ? 'bad' : 'warn') : '') + '</div></div>' +
+        '<div class="row" style="gap:4px;margin-top:4px">' + pill(KAT[t.Kategori] || t.Kategori, KATW[t.Kategori]) + pill(t.StatusUndangan || 'Belum') + (t.NoWA ? '<span class="tiny muted">' + ic('call') + esc(t.NoWA) + '</span>' : '<span class="tiny" style="color:var(--warn)">tanpa no. WA</span>') + (kel && t.PJUndang ? '<span class="tiny muted">· PJ ' + esc(t.PJUndang) + '</span>' : '') + (t.kePJ ? '<span title="' + esc(t.kePJAlasan || '') + '">' + pill(t.kePJ === 'Terkirim' ? 'sudah di WA PJ' : t.kePJ === 'Gagal' ? 'gagal ke WA PJ' : 'antre ke WA PJ', t.kePJ === 'Terkirim' ? 'info' : t.kePJ === 'Gagal' ? 'bad' : 'warn') + '</span>' + (t.kePJ === 'Gagal' && t.kePJAlasan ? '<span class="tiny" style="color:var(--bad)">' + esc(t.kePJAlasan) + '</span>' : '') : '') + '</div></div>' +
         '<div class="uak">' + (!SUDAH.includes(t.StatusUndangan) ? '<button class="btn sm icon" data-a="tandai" title="Tandai sudah diteruskan / terkirim" aria-label="Tandai terkirim">' + ic('check') + '</button>' : '') + '<button class="btn sm" data-a="pesan" title="Lihat & ubah pesan">' + ic('edit_note') + '<span class="desk-only">Pesan</span></button><button class="btn sm wa" data-a="wa" title="Kirim lewat WhatsApp Anda"' + (t.Token ? '' : ' disabled') + '>' + ic('send') + 'Kirim WA</button></div></div>').join('') + '</div>' +
       (hal > 1 ? '<div class="pager" style="border:0;padding:10px 0 0"><span>' + angka(rows.length) + ' tamu</span><span class="row" style="gap:4px"><button class="btn xs" data-ph="-1"' + (halT < 2 ? ' disabled' : '') + '>‹</button><span>' + halT + ' / ' + hal + '</span><button class="btn xs" data-ph="1"' + (halT >= hal ? ' disabled' : '') + '>›</button></span></div>' : '<div class="tiny muted" style="padding-top:8px">' + angka(rows.length) + ' tamu</div>');
   }
@@ -168,6 +195,7 @@ App.page('undangan', async function (view, params) {
   function kirimKePJ() {
     const b = document.createElement('div'), PJ = D.pj;
     b.innerHTML = (D.kanal.wa ? '' : '<div class="notice bad mb">' + ic('error') + '<div>WhatsApp (Fonnte) belum aktif. Superadmin: <b>Pengaturan → Notifikasi</b>.</div></div>') +
+      (D.gangguanWA ? '<div class="notice bad mb">' + ic('wifi_off') + '<div><b>Pengiriman WhatsApp terakhir ditolak Fonnte:</b> ' + esc(D.gangguanWA.alasan) + '<br>' + solusiWA(D.gangguanWA.alasan) + (D.saya.sa ? ' <button class="btn xs" type="button" data-cekwa>' + ic('smartphone') + 'Cek perangkat</button><span data-cekwainfo class="small"></span>' : '') + '</div></div>' : '') +
       '<p class="small muted" style="margin-top:0">Setiap PJ menerima <b>1 pesan per tamu</b> di WhatsApp-nya — sudah berisi nama & tautan QR tamu itu — lalu tinggal <b>meneruskan (forward)</b> satu per satu.</p>' +
       (PJ.length ? '<div class="col" style="gap:6px;max-height:260px;overflow:auto" data-pjlist>' + PJ.map((p) => '<label class="uitem" style="grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer"><input type="checkbox" data-pjc="' + esc(p.email) + '"' + (hpOk(p.wa) ? ' checked' : ' disabled') + '><div style="min-width:0"><div class="nm">' + esc(p.nama) + '</div><div class="sub">' + (hpOk(p.wa) ? esc(p.wa) : '<span style="color:var(--bad)">no. WA belum diisi (Master Data → Panitia)</span>') + '</div></div><span class="small" data-jml="' + esc(p.email) + '"></span></label>').join('') + '</div>'
         : kosong('Belum ada PJ Tamu', 'Beri penanda <b>PJ Tamu</b> pada panitia di Master Data → Panitia, lalu tetapkan PJ untuk tamu.', 'person_add')) +
@@ -187,6 +215,7 @@ App.page('undangan', async function (view, params) {
       }
     };
     b.addEventListener('change', segar);
+    b.addEventListener('click', (e) => { const cw = e.target.closest('[data-cekwa]'); if (cw) cekWA(cw); });
     modal({ title: 'Kirim undangan ke WhatsApp PJ Tamu', size: 'wide', body: b, buttons: [{ label: 'Batal' }, { label: 'Masukkan ke antrean', cls: 'primary', icon: 'send', onClick: async () => {
       const pj = dipilih().map((p) => p.email), hb = g('[data-belum]').checked;
       if (!pj.length) { toast('Pilih minimal satu PJ.', 'warn'); return false; }
@@ -201,7 +230,7 @@ App.page('undangan', async function (view, params) {
   /* ============================================================ TAB WISUDAWAN & PENDAMPING */
   function renderWis() {
     const W = D.wisudawan, P = D.pendamping, kel = D.saya.kelola, kn = D.kanal;
-    isiEl.innerHTML = '<div class="grid g2 mb g-hp1"><div class="card lilac"><div class="row sb"><b>' + ic('family_restroom') + ' QR pendamping</b>' + (D.saya.sa ? '<button class="btn sm" data-ketemplat>' + ic('tune') + 'Atur</button>' : '') + '</div>' +
+    isiEl.innerHTML = bannerGagal('wisudawan') + '<div class="grid g2 mb g-hp1"><div class="card lilac"><div class="row sb"><b>' + ic('family_restroom') + ' QR pendamping</b>' + (D.saya.sa ? '<button class="btn sm" data-ketemplat>' + ic('tune') + 'Atur</button>' : '') + '</div>' +
       '<div style="font-size:30px;font-weight:700;margin:6px 0 0" class="num">' + P.jumlah + ' <small style="font-size:14px;font-weight:500">pendamping per wisudawan' + (P.perWisudawan ? ' (atau sesuai kolom per wisudawan)' : '') + '</small></div>' +
       '<div class="small">Berlaku untuk: <b>' + esc(P.layananTeks) + '</b>. Semua tautan dikirim ke wisudawan, lalu wisudawan meneruskan satu tautan untuk satu pendamping.</div></div>' +
       '<div class="card"><b>' + ic('campaign') + ' Kirim undangan wisudawan</b><div class="small muted mt">Pesan memuat tautan QR wisudawan + semua QR pendampingnya. WhatsApp lewat Fonnte & Email lewat Gmail, terkirim bertahap dari antrean.</div>' +
@@ -212,7 +241,7 @@ App.page('undangan', async function (view, params) {
     listWis();
   }
   const wisTersaring = () => D.wisudawan.filter((w) => !qW || [w.Nama, w.NIM, w.prodi, w.prodiSingkat].join(' ').toLowerCase().indexOf(qW) > -1);
-  const pillKirim = (s, lbl) => s ? pill(lbl + ': ' + s, s === 'Terkirim' ? 'ok' : s === 'Gagal' ? 'bad' : 'warn') : '';
+  const pillKirim = (s, lbl, alasan) => s ? '<span title="' + esc(alasan || '') + '">' + pill(lbl + ': ' + s, s === 'Terkirim' ? 'ok' : s === 'Gagal' ? 'bad' : 'warn') + '</span>' : '';
   function listWis() {
     const el = isiEl.querySelector('[data-listw]'); if (!el) return;
     const rows = wisTersaring(), per = 40, hal = Math.max(1, Math.ceil(rows.length / per)); halW = Math.min(halW, hal);
@@ -221,7 +250,7 @@ App.page('undangan', async function (view, params) {
       (kel ? '<label class="check small" style="margin:4px 0 8px"><input type="checkbox" data-semuaw' + (vis.length && vis.every((w) => pilihW.has(w.WisudawanID)) ? ' checked' : '') + '> Pilih semua di halaman ini</label>' : '') +
       '<div class="ulist">' + vis.map((w) => '<div class="uitem" data-id="' + esc(w.WisudawanID) + '">' + (kel ? '<input type="checkbox" data-pw="' + esc(w.WisudawanID) + '"' + (pilihW.has(w.WisudawanID) ? ' checked' : '') + ' aria-label="Pilih ' + esc(w.Nama) + '">' : '<span class="av sm">' + esc(SW.inisial(w.Nama)) + '</span>') +
         '<div style="min-width:0"><div class="nm">' + esc(w.Nama) + '</div><div class="sub">' + esc([w.NIM, w.prodiSingkat || w.prodi].filter(Boolean).join(' · ')) + '</div><div class="row" style="gap:4px;margin-top:4px">' + pill(w.pendamping.length + ' pendamping', 'lilac') +
-        (w.NoWA ? '' : '<span class="tiny" style="color:var(--warn)">tanpa no. WA</span>') + (w.Email ? '' : '<span class="tiny muted">tanpa email</span>') + pillKirim(w.kirim.wa, 'WA') + pillKirim(w.kirim.email, 'Email') + '</div></div>' +
+        (w.NoWA ? '' : '<span class="tiny" style="color:var(--warn)">tanpa no. WA</span>') + (w.Email ? '' : '<span class="tiny muted">tanpa email</span>') + pillKirim(w.kirim.wa, 'WA', w.kirim.waAlasan) + pillKirim(w.kirim.email, 'Email', w.kirim.emailAlasan) + '</div></div>' +
         '<div class="uak"><button class="btn sm" data-a="tautan" title="Tautan & QR">' + ic('qr_code_2') + '<span class="desk-only">Tautan</span></button><button class="btn sm wa" data-a="waw" title="Kirim manual lewat WhatsApp Anda"' + (w.Token ? '' : ' disabled') + '>' + ic('send') + 'WA</button></div></div>').join('') + '</div>' +
       (hal > 1 ? '<div class="pager" style="border:0;padding:10px 0 0"><span>' + angka(rows.length) + ' wisudawan</span><span class="row" style="gap:4px"><button class="btn xs" data-phw="-1"' + (halW < 2 ? ' disabled' : '') + '>‹</button><span>' + halW + ' / ' + hal + '</span><button class="btn xs" data-phw="1"' + (halW >= hal ? ' disabled' : '') + '>›</button></span></div>' : '<div class="tiny muted" style="padding-top:8px">' + angka(rows.length) + ' wisudawan</div>');
   }
@@ -350,6 +379,9 @@ App.page('undangan', async function (view, params) {
   view.addEventListener('click', async (e) => {
     const t0 = e.target.closest('[data-t]'); if (t0) { ambilDraf(); tab = t0.dataset.t; render(); return; }
     if (e.target.closest('[data-segar]')) return muat(true);
+    const ul = e.target.closest('[data-ulang]');
+    if (ul) { ul.disabled = true; const r = await API.write('undangan.ulang', { jenis: ul.dataset.ulang }); ul.disabled = false; if (r.success) muat(true); return; }
+    const cw = e.target.closest('[data-cekwa]'); if (cw) return cekWA(cw);
     const fs = e.target.closest('[data-fs]'); if (fs) { fStatus = fStatus === fs.dataset.fs ? '' : fs.dataset.fs; halT = 1; renderTamu(); return; }
     const ph = e.target.closest('[data-ph]'); if (ph) { halT += Number(ph.dataset.ph); listTamu(); return; }
     const phw = e.target.closest('[data-phw]'); if (phw) { halW += Number(phw.dataset.phw); listWis(); return; }

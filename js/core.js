@@ -6,7 +6,7 @@
 (function (W) {
   'use strict';
   const CFG = W.APP_CONFIG || {};
-  const VERSI = '1.3.1';
+  const VERSI = '1.3.2';
 
   /* ------------------------------------------------------------ util */
   const $ = (s, el) => (el || document).querySelector(s);
