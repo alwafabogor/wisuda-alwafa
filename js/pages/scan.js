@@ -17,15 +17,16 @@ App.page('scan', async function (view) {
   function hasil(r) {
     const p = r.peserta || {}, cls = r.status === 'SAH' ? 'ok' : r.status === 'DUPLIKAT' ? 'dup' : 'nf';
     const ik = r.status === 'SAH' ? 'check' : r.status === 'DUPLIKAT' ? 'close' : r.status === 'OFFLINE' ? 'cloud_off' : 'priority_high';
-    $('[data-res]').innerHTML = '<div class="scanres ' + cls + '"><div class="ph">' + ic(p.jenis === 'WISUDAWAN' ? 'school' : p.jenis === 'PANITIA' ? 'badge' : 'person') + '</div><div style="min-width:0"><div class="row" style="gap:6px">' + (p.kategori ? pill(p.kategori, 'dark') : '') + (p.kursi ? pill('Kursi ' + p.kursi, 'mute') : '') + '</div><div style="font-size:19px;font-weight:600;margin:4px 0 2px">' + esc(p.nama || r.kode || 'Tidak dikenal') + '</div><div class="small">' + esc(p.sub || '') + '</div><div class="small b" style="margin-top:6px">' + esc(r.pesan || '') + (r.status === 'SAH' && jenis === 'FOTO' && p.pendamping ? ' · bersama ' + p.pendamping + ' keluarga' : '') + '</div></div><div class="big">' + ic(ik) + '</div></div>';
+    $('[data-res]').innerHTML = '<div class="scanres ' + cls + '"><div class="ph">' + ic(p.jenis === 'WISUDAWAN' ? 'school' : p.jenis === 'PANITIA' ? 'badge' : p.jenis === 'PENDAMPING' ? 'family_restroom' : 'person') + '</div><div style="min-width:0"><div class="row" style="gap:6px">' + (p.kategori ? pill(p.kategori, 'dark') : '') + (p.kursi ? pill('Kursi ' + p.kursi, 'mute') : '') + '</div><div style="font-size:19px;font-weight:600;margin:4px 0 2px">' + esc(p.nama || r.kode || 'Tidak dikenal') + '</div><div class="small">' + esc(p.sub || '') + '</div><div class="small b" style="margin-top:6px">' + esc(r.pesan || '') + (r.status === 'SAH' && jenis === 'FOTO' && p.pendamping ? ' · bersama ' + p.pendamping + ' keluarga' : '') + '</div></div><div class="big">' + ic(ik) + '</div></div>';
     bunyi(r.status === 'SAH' || r.status === 'OFFLINE');
-    const li = document.createElement('div'); li.className = 'row sb'; li.innerHTML = '<span>' + esc(p.nama || r.kode || '-') + '</span>' + pill(r.status === 'SAH' ? 'Sah' : r.status === 'DUPLIKAT' ? 'Duplikat' : r.status === 'OFFLINE' ? 'Offline' : 'Tidak dikenal', r.status === 'SAH' ? 'ok' : r.status === 'DUPLIKAT' ? 'bad' : 'warn');
+    const li = document.createElement('div'); li.className = 'row sb'; li.innerHTML = '<span>' + esc(p.nama || r.kode || '-') + '</span>' + pill(r.status === 'SAH' ? 'Sah' : r.status === 'DUPLIKAT' ? 'Duplikat' : r.status === 'OFFLINE' ? 'Offline' : r.status === 'DITOLAK' ? 'Ditolak' : 'Tidak dikenal', r.status === 'SAH' ? 'ok' : r.status === 'DUPLIKAT' || r.status === 'DITOLAK' ? 'bad' : 'warn');
     const ll = $('[data-loglist]'); ll.prepend(li); while (ll.children.length > 8) ll.lastChild.remove();
   }
   function cekLokal(kode) {
     const t = String(kode).toUpperCase().replace(/.*[?&]t=([A-Z0-9]+).*/i, '$1').replace(/[^A-Z0-9]/g, '');
     const p = idx && idx.peserta.find((x) => x.t === t);
     if (!p) return { status: 'TIDAK_DITEMUKAN', pesan: 'QR tidak ada di data offline.', kode: t };
+    if (p.ly && p.ly.indexOf(jenis) === -1) return { status: 'DITOLAK', pesan: 'QR pendamping tidak berlaku untuk layanan ini.' + (jenis === 'FOTO' ? ' Pakai QR wisudawan.' : ''), peserta: { nama: p.n, kategori: p.k, sub: p.s, kursi: p.kr } };   // v1.3
     if ((p.sd || []).indexOf(jenis) > -1) return { status: 'DUPLIKAT', pesan: 'Sudah tercatat (data offline).', peserta: { nama: p.n, kategori: p.k, sub: p.s, kursi: p.kr } };
     (p.sd = p.sd || []).push(jenis); Store.set('scanidx:' + Sesi.kid, idx);
     return { status: 'OFFLINE', pesan: 'Tersimpan offline — akan disinkronkan otomatis.', peserta: { nama: p.n, kategori: p.k, sub: p.s, kursi: p.kr } };
@@ -34,6 +35,9 @@ App.page('scan', async function (view) {
     const now = Date.now(); if (kode === terakhir.kode && now - terakhir.t < 3500) return; terakhir = { kode, t: now };
     const item = { kode, jenis, clientId: uid(), waktu: new Date().toISOString(), perangkat: navigator.userAgent.slice(0, 60) };
     if (!navigator.onLine) { antre.push(item); Store.set(QK, antre); hasil(cekLokal(kode)); updNet(); return; }
+    // v1.3 — tampilkan nama peserta seketika dari indeks HP (status sah/duplikat menyusul dari server, ±1 dtk)
+    const tS = String(kode).toUpperCase().replace(/.*[?&]T=([A-Z0-9]+).*/i, '$1').replace(/[^A-Z0-9]/g, ''), ps = idx && idx.peserta.find((x) => x.t === tS);
+    if (ps) $('[data-res]').innerHTML = '<div class="scanres"><div class="ph">' + ic(ps.j === 'WISUDAWAN' ? 'school' : ps.j === 'PANITIA' ? 'badge' : ps.j === 'PENDAMPING' ? 'family_restroom' : 'person') + '</div><div style="min-width:0"><div class="row" style="gap:6px">' + (ps.k ? pill(ps.k, 'dark') : '') + (ps.kr ? pill('Kursi ' + ps.kr, 'mute') : '') + '</div><div style="font-size:19px;font-weight:600;margin:4px 0 2px">' + esc(ps.n) + '</div><div class="small">' + esc(ps.s || '') + '</div><div class="small b" style="margin-top:6px">Memeriksa ' + esc({ HADIR: 'kehadiran', SNACK: 'snack', MAKAN: 'makan', FOTO: 'foto' }[jenis] || '') + '…</div></div><div class="big">' + ic('hourglass_top') + '</div></div>';
     const r = await API.write('scan.do', item, { silent: true, retry: false, reqId: item.clientId });
     if (r.network) { antre.push(item); Store.set(QK, antre); hasil(cekLokal(kode)); updNet(); return; }
     if (!r.success) { hasil((r.data) || { status: 'TIDAK_DITEMUKAN', pesan: r.message, kode }); return; }

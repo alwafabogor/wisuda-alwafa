@@ -1,6 +1,6 @@
 /* Service Worker SIM Wisuda — app shell instan + bekerja luring untuk aset statis.
    Aturan: permintaan ke Google Apps Script (script.google.com / googleusercontent) TIDAK PERNAH di-cache. */
-const VERSI = 'simwisuda-v1.2.0';
+const VERSI = 'simwisuda-v1.3.0';
 const SHELL = [
   './',
   './index.html',
@@ -39,6 +39,7 @@ const PAGES = [
   './js/pages/rundown.js',
   './js/pages/scan.js',
   './js/pages/studio.js',
+  './js/pages/undangan.js',
   './js/pages/urutan.js',
   './js/pages/wa.js'
 ];

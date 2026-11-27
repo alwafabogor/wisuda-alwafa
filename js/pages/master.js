@@ -22,7 +22,7 @@ App.page('master', async function (view, params) {
         { k: 'Provinsi', label: 'Provinsi' }, { k: 'Kota', label: 'Kota / Kabupaten' }, { k: 'Kecamatan', label: 'Kecamatan' }, { k: 'Ayah', label: 'Nama ayah' }, { k: 'Ibu', label: 'Nama ibu' },
         { k: 'IPK', label: 'IPK', type: 'number', step: '0.01' }, { k: 'Predikat', label: 'Predikat', type: 'select', opts: ['', 'Pujian (Cum Laude)', 'Sangat Memuaskan', 'Memuaskan'] },
         { k: 'Terbaik', label: 'Wisudawan terbaik', type: 'switch', yn: true }, { k: 'UkuranToga', label: 'Ukuran toga', type: 'select', opts: ['', 'S', 'M', 'L', 'XL', 'XXL'] },
-        { k: 'NoWA', label: 'No. WhatsApp', type: 'tel' }, { k: 'Email', label: 'Email', type: 'email' }, { k: 'JumlahPendamping', label: 'Jumlah pendamping', type: 'number', def: 2 },
+        { k: 'NoWA', label: 'No. WhatsApp', type: 'tel' }, { k: 'Email', label: 'Email', type: 'email' }, { k: 'JumlahPendamping', label: 'Jumlah pendamping (pengecualian)', type: 'number', help: 'Kosongkan = ikuti jumlah pendamping angkatan (menu Undangan → Templat & Pendamping).' },
         { k: 'StatusBayar', label: 'Status bayar', type: 'select', opts: ['Belum', 'Lunas'] }, { k: 'StatusBerkas', label: 'Berkas ijazah', type: 'select', opts: ['Belum', 'Lengkap'] },
         { k: 'Status', label: 'Status', type: 'select', opts: ['Aktif', 'Batal'] }, { k: 'Catatan', label: 'Catatan', type: 'textarea', rows: 2 }],
       cols: [{ k: 'Nama', label: 'Wisudawan', render: (r) => '<div class="person">' + avatar(r.Nama, '', 'sm') + '<div><b>' + esc(r.Nama) + (r.Terbaik === 'YA' ? ' ⭐' : '') + '</b><small>' + esc(r.NIM || '-') + '</small></div></div>' },
@@ -33,7 +33,7 @@ App.page('master', async function (view, params) {
     Tamu: { icon: 'groups', key: 'TamuID', ph: 'Cari nama / jabatan / instansi…',
       F: () => [{ k: 'Kategori', label: 'Kategori', type: 'select', opts: [['VVIP', 'Tamu VVIP'], ['VIP', 'Tamu VIP'], ['DOSEN', 'Dosen'], ['UMUM', 'Tamu Umum']], req: true }, { k: 'Nama', label: 'Nama lengkap', req: true },
         { k: 'NamaArab', label: 'Nama (Arab)', ar: true }, { k: 'Jabatan', label: 'Jabatan' }, { k: 'JabatanArab', label: 'Jabatan (Arab)', ar: true }, { k: 'Instansi', label: 'Instansi' },
-        { k: 'NoWA', label: 'No. WhatsApp', type: 'tel' }, { k: 'Email', label: 'Email', type: 'email' }, { k: 'PJUndang', label: 'PJ undang' },
+        { k: 'NoWA', label: 'No. WhatsApp', type: 'tel' }, { k: 'Email', label: 'Email', type: 'email' }, { k: 'PJUndang', label: 'PJ undang (PJ Tamu)', help: 'Nama panitia berpenanda PJ Tamu. Pisahkan dengan koma bila lebih dari satu.' },
         { k: 'StatusUndangan', label: 'Status undangan', type: 'select', opts: ['Belum', 'Terkirim', 'Konfirmasi', 'Hadir', 'Tidak Hadir'] }, { k: 'Kehormatan', label: 'Masuk Daftar Tamu Kehormatan (cetak)', type: 'switch', yn: true }, { k: 'Urutan', label: 'Urutan', type: 'number' }, { k: 'Catatan', label: 'Catatan', type: 'textarea', rows: 2 }],
       cols: [{ k: 'Nama', label: 'Tamu', render: (r) => '<div class="person">' + avatar(r.Nama, '', 'sm') + '<div><b>' + esc(r.Nama) + '</b>' + (r.NamaArab ? '<small class="ar" style="display:block;text-align:left">' + esc(r.NamaArab) + '</small>' : '') + '</div></div>' },
         { k: 'Kategori', label: 'Kategori', render: (r) => pill(r.Kategori, { VVIP: 'lilac', VIP: 'yellow', DOSEN: 'sky', UMUM: 'mute' }[r.Kategori]) }, { k: 'Jabatan', label: 'Jabatan', render: (r) => esc(r.Jabatan) + (r.Instansi ? '<div class="small muted">' + esc(r.Instansi) + '</div>' : '') },
@@ -43,7 +43,7 @@ App.page('master', async function (view, params) {
       F: () => [{ k: 'Nama', label: 'Nama lengkap', req: true }, { k: 'Email', label: 'Email Google (untuk login)', type: 'email', help: 'Wajib agar panitia bisa masuk dengan akun Google.' }, { k: 'NoWA', label: 'No. WhatsApp', type: 'tel' },
         { k: 'Jenis', label: 'Jenis panitia', type: 'select', opts: [['PEGAWAI', 'Panitia Pegawai'], ['MAHASISWA', 'Panitia Acara (mahasiswa)']] }, { k: 'DivisiID', label: 'Divisi', type: 'select', opts: divOpt() },
         { k: 'Jabatan', label: 'Jabatan / tugas' }, { k: 'Peran', label: 'Peran di aplikasi', type: 'select', opts: [['KOORDINATOR', 'Koordinator Umum'], ['KADIV', 'Kepala Divisi'], ['PEGAWAI', 'Panitia Pegawai'], ['ACARA', 'Panitia Acara'], ['MC', 'MC']] },
-        { k: 'Penanda', label: 'Penanda khusus', type: 'checks', full: true, opts: [['PJ_BELANJA', 'PJ Belanja'], ['PETUGAS_SCAN', 'Petugas Scan QR'], ['PANITIA_FOTO', 'Panitia Foto']] },
+        { k: 'Penanda', label: 'Penanda khusus', type: 'checks', full: true, opts: [['PJ_BELANJA', 'PJ Belanja'], ['PETUGAS_SCAN', 'Petugas Scan QR'], ['PANITIA_FOTO', 'Panitia Foto'], ['PJ_TAMU', 'PJ Tamu (kirim undangan)']] },
         { k: 'Gender', label: 'Gender', type: 'select', opts: ['', 'IKHWAN', 'AKHWAT'] }, { k: 'Status', label: 'Status', type: 'select', opts: ['Aktif', 'Nonaktif'] }, { k: 'Catatan', label: 'Catatan', type: 'textarea', rows: 2 }],
       cols: [{ k: 'Nama', label: 'Panitia', render: (r) => '<div class="person">' + avatar(r.Nama, '', 'sm') + '<div><b>' + esc(r.Nama) + '</b><small>' + esc(r.Email || 'belum ada email') + '</small></div></div>' },
         { k: 'Jenis', label: 'Jenis', render: (r) => pill(r.Jenis === 'PEGAWAI' ? 'Pegawai' : 'Mahasiswa', r.Jenis === 'PEGAWAI' ? 'sky' : 'mint') }, { k: 'DivisiID', label: 'Divisi', render: (r) => esc(divNama(r.DivisiID)) },
@@ -90,6 +90,8 @@ App.page('master', async function (view, params) {
     const D = T[cur], F = D.F(), baru = !r, body = document.createElement('div');
     body.innerHTML = formHtml(F, Object.assign({}, r || {}, isian || {})) + (cur === 'Panitia' && baru ? '<label class="check mt"><input type="checkbox" data-kirim> Kirim info akun lewat WA/email (bila notifikasi aktif)</label>' : '');
     if (!tulis) body.querySelectorAll('input,select,textarea').forEach((x) => x.disabled = true);
+    const pjIn = cur === 'Tamu' && body.querySelector('[name=PJUndang]');   // v1.3: pilihan nama PJ Tamu
+    if (pjIn && (App.boot.pjTamu || []).length) { const dl = document.createElement('datalist'); dl.id = 'dl-pjtamu'; dl.innerHTML = App.boot.pjTamu.map((n) => '<option value="' + esc(n) + '">').join(''); body.appendChild(dl); pjIn.setAttribute('list', 'dl-pjtamu'); pjIn.setAttribute('autocomplete', 'off'); }
     drawer({ title: (baru ? 'Tambah ' : tulis ? 'Ubah ' : 'Detail ') + (D.label || cur), size: 'wide', body, buttons: tulis ? [{ label: 'Batal' }, { label: 'Simpan', cls: 'primary', icon: 'save', onClick: async () => {
       if (!formCek(body, F)) return false;
       const row = formVal(body, F); if (r) row[D.key] = r[D.key];

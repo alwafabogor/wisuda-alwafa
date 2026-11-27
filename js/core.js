@@ -6,7 +6,7 @@
 (function (W) {
   'use strict';
   const CFG = W.APP_CONFIG || {};
-  const VERSI = '1.2.0';
+  const VERSI = '1.3.0';
 
   /* ------------------------------------------------------------ util */
   const $ = (s, el) => (el || document).querySelector(s);
@@ -308,6 +308,17 @@
     else Object.keys(rows).forEach((k) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows[k]), k.slice(0, 30)));
     XLSX.writeFile(wb, nama.endsWith('.xlsx') ? nama : nama + '.xlsx');
   }
+
+  /* v1.3 — font ikon memakai subset Google Fonts (&icon_names, ±3,3 MB → ±250 KB). Cadangan: bila font ikon
+     gagal dimuat (CSS/font error), pasang font ikon lengkap seperti versi sebelumnya. */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(() => {
+    try {
+      if (!document.querySelector('.ms')) return;
+      const fs = [...document.fonts].filter((f) => String(f.family).replace(/["']/g, '') === 'Material Symbols Outlined');
+      if (fs.length && fs.some((f) => f.status !== 'error')) return;
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block'; document.head.appendChild(l);
+    } catch (e) { }
+  }, 3000));
 
   W.SW = { VERSI, CFG, $, $$, esc, rupiah, angka, ringkasRp, inisial, debounce, uid, hash, tglID, jamID, isArab, on, Store, Sesi, API, SWR, Activity, toast, modal, drawer, konfirmasi, lib, qrDataUrl, driveImg, kompresGambar, bacaBase64, unduh, eksporXLSX, konfigOK };
 })(window);

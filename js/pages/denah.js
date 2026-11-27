@@ -17,7 +17,7 @@ App.page('denah', async function (view) {
     const P = pById(), st = D.stat, final = D.denah.Status === 'FINAL';
     elTop.innerHTML = '<div class="seg"><button data-mt="duduk" class="' + (modeTampil === 'duduk' ? 'on' : '') + '">' + ic('event_seat') + ' Mode Duduk</button><button data-mt="prosesi" class="' + (modeTampil === 'prosesi' ? 'on' : '') + '">' + ic('alt_route') + ' Mode Prosesi</button></div>' +
       (final ? pill('STATUS: FINAL', 'ok') : pill('DRAFT', 'warn')) + (st.ganda.length ? pill(st.ganda.length + ' kursi ganda', 'bad') : pill('0 kursi ganda', 'mute')) + '<span class="small muted">Terisi ' + st.terisi + '/' + st.kapasitas + ' · ' + st.belum + ' peserta belum dapat kursi</span><span class="sp"></span>' +
-      (edit && !final ? '<button class="btn sm" data-a="layout">' + ic('dashboard_customize') + 'Tata letak</button><button class="btn sm" data-a="auto">' + ic('auto_awesome') + 'Isi otomatis</button><button class="btn sm" data-a="clear">' + ic('mop') + 'Kosongkan</button>' : '') +
+      (edit && !final ? '<button class="btn sm" data-a="layout">' + ic('dashboard_customize') + 'Tata letak</button><button class="btn sm" data-a="auto">' + ic('stars') + 'Isi otomatis</button><button class="btn sm" data-a="clear">' + ic('mop') + 'Kosongkan</button>' : '') +
       (App.boleh('studio', Sesi.is('SUPERADMIN', 'KOORDINATOR', 'PEGAWAI'), 'baca') ? '<a class="btn sm" href="#/studio?jenis=LABEL">' + ic('print') + 'Cetak Label (24/A4)</a>' : '') +
       (edit ? (final ? '<button class="btn sm" data-a="draft">' + ic('lock_open') + 'Buka kunci</button>' : '<button class="btn sm primary" data-a="final">' + ic('lock') + 'Tandai Final</button>') : '');
     const blok = (D.layout.blok || []), kursi = D.kursi, perBlok = {};

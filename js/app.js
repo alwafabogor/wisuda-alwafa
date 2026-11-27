@@ -22,6 +22,7 @@
     { id: 'rekapscan', label: 'Rekap Scan', icon: 'fact_check', roles: [SA, KU, PG], modul: 'scan' },
     { id: 'checklist', label: 'Checklist Hari-H', icon: 'task_alt', roles: ALL, modul: 'checklist' },
     { id: 'pengumuman', label: 'Pengumuman', icon: 'campaign', roles: ALL, modul: 'pengumuman', grp: 'Komunikasi' },
+    { id: 'undangan', label: 'Undangan', icon: 'forward_to_inbox', roles: [SA, KU], flag: 'PJ_TAMU', modul: 'undangan' },   // v1.3: PJ Tamu, undangan wisudawan & QR pendamping
     { id: 'wa', label: 'WhatsApp & CRM', icon: 'forum', roles: [SA, KU], modul: 'notif' },
     { id: 'keuangan', label: 'Keuangan', icon: 'payments', roles: [SA, KU, PG], modul: 'keuangan', grp: 'Administrasi' },
     { id: 'studio', label: 'Studio Dokumen', icon: 'history_edu', roles: [SA, KU, PG], flag: 'PANITIA_FOTO', modul: 'dokumen' },
@@ -180,7 +181,7 @@
           menu.forEach((m) => { if (!PAGES[m.id]) this.muatHalaman(m.id).catch(() => { }); });
           const PF = { dashboard: [['dashboard.get', {}]], master: [['data.list', { tabel: 'Wisudawan' }]], rundown: [['rundown.get', { planId: '' }]], denah: [['denah.get', {}]],
             checklist: [['checklist.get', {}]], keuangan: [['keu.get', {}]], pengumuman: [['pengumuman.list', {}]], urutan: [['urutan.get', {}]], mc: [['mc.render', {}]],
-            rekapscan: [['scan.report', { jenis: 'HADIR' }]], kegiatan: [['kegiatan.list', {}]], galeri: [['galeri.list', {}]], kuisioner: [['kuis.list', {}]], laporan: [['lpj.data', {}]], rekrutmen: [['rekrut.list', {}]], akses: [['akses.get', {}]], wa: [['notif.config', {}], ['kegiatan.variabel', {}]] };
+            rekapscan: [['scan.report', { jenis: 'HADIR' }]], kegiatan: [['kegiatan.list', {}]], galeri: [['galeri.list', {}]], kuisioner: [['kuis.list', {}]], laporan: [['lpj.data', {}]], rekrutmen: [['rekrut.list', {}]], akses: [['akses.get', {}]], wa: [['notif.config', {}], ['kegiatan.variabel', {}]], undangan: [['undangan.data', {}]] };
           const list = [];
           menu.forEach((m) => { if (m.id !== this.cur) (PF[m.id] || []).forEach((x) => list.push(x.concat([120000]))); });
           SWR.prefetch(list);
@@ -195,7 +196,7 @@
       $('[data-nav]').innerHTML = html;
       $('[data-singkat]').textContent = (b.settings && b.settings.NAMA_SINGKAT) || 'STIS Al Wafa';
       $('[data-who]').innerHTML = avatar(me.nama, '') + '<div><b>' + esc(me.nama || '') + '</b><small>' + esc(me.peranLabel || me.role || '') + '</small></div>';
-      const fav = ['dashboard', 'live', 'mc', 'scan', 'checklist', 'denah', 'pengumuman'].map((id) => menu.find((m) => m.id === id)).filter(Boolean).slice(0, 4);
+      const fav = ['dashboard', 'live', 'mc', 'scan', 'checklist', 'undangan', 'denah', 'pengumuman'].map((id) => menu.find((m) => m.id === id)).filter(Boolean).slice(0, 4);
       $('[data-bnav]').innerHTML = fav.map((m) => '<a href="#/' + m.id + '" data-m="' + m.id + '">' + ic(m.icon) + '<span>' + esc(m.label.split(' ')[0]) + '</span></a>').join('') + '<a href="#" data-more>' + ic('menu') + '<span>Menu</span></a>';
       $('[data-more]').onclick = (e) => { e.preventDefault(); this.menuMobile(); };
       this.tandaiMenu();

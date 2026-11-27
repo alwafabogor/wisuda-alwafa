@@ -3,7 +3,7 @@ App.page('kuisioner', async function (view) {
   const { esc, API, SWR, Sesi, drawer, modal, konfirmasi, toast, eksporXLSX } = SW, { ic, pill, kosong, hbars, columns, PAL } = UI;
   if (App.perluKegiatan(view)) return;
   const admin = App.boleh('kuisioner', Sesi.is('SUPERADMIN', 'KOORDINATOR')) && !App.arsip(), lihatHasil = App.boleh('kuisioner', Sesi.is('SUPERADMIN', 'KOORDINATOR', 'PEGAWAI'), 'baca');
-  const tabs = [['isi', 'Isi Kuisioner', 'edit_note']].concat(admin ? [['builder', 'Form Builder', 'construction']] : []).concat(lihatHasil ? [['hasil', 'Hasil & Analisis', 'insights']] : []);
+  const tabs = [['isi', 'Isi Kuisioner', 'edit_note']].concat(admin ? [['builder', 'Form Builder', 'construction']] : []).concat(lihatHasil ? [['hasil', 'Hasil & Analisis', 'query_stats']] : []);
   let tab = lihatHasil ? 'hasil' : 'isi', forms = [], fsel = '';
   view.innerHTML = App.head('Kuisioner Evaluasi', 'Penilaian layanan wisuda (konsumsi, acara, tamu, panggung, souvenir, dll) dari wisudawan, panitia acara, dan panitia pegawai.') +
     '<div class="tabs">' + tabs.map((t) => '<button data-t="' + t[0] + '">' + ic(t[2]) + t[1] + '</button>').join('') + '</div><div data-body>' + UI.skeleton(6) + '</div>';
@@ -41,7 +41,7 @@ App.page('kuisioner', async function (view) {
     if (!forms.length) { body.innerHTML = '<div class="card">' + kosong('Belum ada kuisioner', '', 'quiz') + '</div>'; return; }
     if (!fsel) fsel = (forms.find((f) => f.Status !== 'Draft') || forms[0]).FormID;
     const h = await API.read('kuis.hasil', { FormID: fsel }); const A = h.data;
-    if (!A) { body.innerHTML = '<div class="card">' + kosong('Tidak ada data', '', 'insights') + '</div>'; return; }
+    if (!A) { body.innerHTML = '<div class="card">' + kosong('Tidak ada data', '', 'query_stats') + '</div>'; return; }
     const angkaH = A.hasil.filter((x) => x.rata !== null), komentar = A.hasil.flatMap((x) => x.komentar.map((k) => ({ aspek: x.Aspek, isi: k.isi, oleh: k.oleh })));
     const kel = Object.keys(A.respon);
     const warna = ['yellow', 'lilac', 'sky', 'mint'];
