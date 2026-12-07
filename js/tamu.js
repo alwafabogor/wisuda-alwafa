@@ -107,10 +107,16 @@
     const dn = D.denah, mine = dn ? dn.kursi : [];
     if (!dn || !dn.blok.length) { el.innerHTML = '<div class="card">' + kosong('Denah belum tersedia', 'Panitia akan menampilkan letak kursi menjelang acara.', 'event_seat') + '</div>'; return; }
     const blokSaya = new Set(mine.map((k) => k.blok));
-    const urut = (z) => ({ S: 0, A: 1, B: 1, C: 2, D: 2, E: 3, F: 3, G: 4 }[z] != null ? { S: 0, A: 1, B: 1, C: 2, D: 2, E: 3, F: 3, G: 4 }[z] : 5);
-    const baris = {}; dn.blok.forEach((b) => (baris[urut(b.id)] = baris[urut(b.id)] || []).push(b));
+    // v1.4 — denah ringkas mengikuti posisi blok (panggung · sofa depan · kiri | karpet | kanan · belakang · pintu)
+    const by = (s) => dn.blok.filter((b) => (b.sisi || 'belakang') === s), lain = dn.blok.filter((b) => ['panggung', 'depan-kiri', 'depan-kanan', 'kiri', 'kanan'].indexOf(b.sisi) === -1);
+    const kotak = (b) => '<div style="padding:8px 4px;border-radius:' + (b.jenis === 'sofa' ? '12px' : '8px') + ';text-align:center;font-size:11px;font-weight:600;line-height:1.25;border:1.5px solid #1F1F1F;' + (blokSaya.has(b.id) ? 'background:#FFD35C' : b.sisi === 'panggung' ? 'background:#1F1F1F;color:#fff' : 'background:#fff;opacity:.75') + '">' + esc(b.nama || b.id) + (blokSaya.has(b.id) ? '<div class="tiny">● Anda di sini</div>' : '') + '</div>';
+    const kolom = (list) => '<div style="display:flex;flex-direction:column;gap:6px;min-width:0">' + list.map(kotak).join('') + '</div>';
+    const R = dn.ruang || {}, karpet = R.karpet !== false;
     el.innerHTML = '<div class="card"><div class="small b mb">Letak kursi Anda</div>' + (mine.length ? '<div class="row" style="gap:6px">' + mine.map((k) => pill((k.pendamping && D.peserta.jenis !== 'PENDAMPING' ? 'Pendamping ' : '') + k.kode, k.pendamping && D.peserta.jenis !== 'PENDAMPING' ? 'info' : 'yellow')).join('') + '</div>' : '<div class="notice small">' + ic('info') + '<div>Kursi Anda belum ditetapkan. Silakan menuju meja registrasi.</div></div>') +
-      '<div class="mt" style="background:#F4F1EA;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">' + Object.keys(baris).sort().map((r) => '<div style="display:flex;gap:8px;justify-content:center">' + baris[r].map((b) => '<div style="flex:' + Math.max(1, b.kolom || 1) + ';max-width:' + (b.id === 'S' ? '70%' : '48%') + ';padding:10px 6px;border-radius:10px;text-align:center;font-size:12px;font-weight:600;border:1.5px solid #1F1F1F;' + (blokSaya.has(b.id) ? 'background:#FFD35C' : b.id === 'S' ? 'background:#1F1F1F;color:#fff' : 'background:#fff;opacity:.7') + '">' + esc(b.nama || b.id) + (blokSaya.has(b.id) ? '<div class="tiny">● Anda di sini</div>' : '') + '</div>').join('') + '</div>').join('') + '</div><div class="tiny muted mt" style="text-align:center">Panggung di bagian atas. Ikuti arahan petugas among tamu.</div></div>';
+      '<div class="mt" style="background:#F4F1EA;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px">' +
+      (by('panggung').length ? '<div style="display:flex;gap:6px;justify-content:center">' + by('panggung').map((b) => '<div style="flex:1;max-width:80%">' + kotak(b) + '</div>').join('') + '</div>' : '') +
+      '<div style="display:grid;grid-template-columns:minmax(0,1fr) ' + (karpet ? '22px' : '6px') + ' minmax(0,1fr);gap:6px">' + kolom(by('depan-kiri').concat(by('kiri'))) + '<div style="border-radius:4px;' + (karpet ? 'background:#C62828' : '') + '" title="Karpet merah"></div>' + kolom(by('depan-kanan').concat(by('kanan'))) + '</div>' +
+      (lain.length ? kolom(lain) : '') + '<div class="tiny" style="text-align:center;font-weight:700">▲ ' + esc(R.pintu || 'Pintu masuk') + '</div></div><div class="tiny muted mt" style="text-align:center">Panggung di bagian atas' + (karpet ? ', karpet merah di tengah' : '') + '. Ikuti arahan petugas among tamu.</div></div>';
   }
 
   /* ---------------- pengumuman */

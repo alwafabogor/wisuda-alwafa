@@ -335,6 +335,42 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .stage .seat b { color: #bbb; }
 .z-VVIP { background: #EFE8FD; } .z-VIP, .z-DOSEN { background: #FFF5D6; } .z-WISUDAWAN, .z-WISUDAWATI { background: #E9F5FD; } .z-PENDAMPING { background: #E8F7EE; } .z-UMUM { background: #FAF9F5; border: 1px solid var(--line); } .z-PANITIA { background: #EEE; } .z-SENAT { background: #333; }
 
+/* v1.4 — denah aula (mengikuti gambar referensi): panggung senat, sofa VVIP, karpet merah, sekat jalan, aisle samping */
+.hall-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+.hall { min-width: 680px; display: flex; flex-direction: column; gap: 10px; background: #F4F1EA; border: 2px solid var(--ink); border-radius: 18px; padding: 12px; }
+.hall.zl { min-width: max-content; }
+.hall-stage { background: linear-gradient(180deg, #2B2B2B, #1F1F1F); color: #fff; border-radius: 14px; padding: 12px 14px 0; text-align: center; overflow: hidden; border-top: 6px solid #E0B43C; }
+.hall-stage .ttl { font-weight: 800; letter-spacing: .08em; font-size: 15px; }
+.hall-stage .sub { font-size: 11px; letter-spacing: .16em; color: var(--yellow); margin-top: 2px; }
+.hall-stage .brs { margin: 10px 0 0; }
+.hall-stage .seat { background: #3A3A3A; color: #fff; border-color: #5A5A5A; text-align: center; }
+.hall-stage .seat b { color: #BBB; }
+.hall-stage .seat.isi { background: #444; }
+.hall-stage .bunga { height: 12px; margin: 10px -14px 0; background: radial-gradient(circle at 6px 6px, #FFF59D 0 2px, transparent 3px) 0 0 / 14px 12px, repeating-linear-gradient(90deg, #2E7D32 0 9px, #43A047 9px 14px); }
+.hall-body { --ais: 20px; --kar: 46px; display: grid; grid-template-columns: var(--ais) minmax(0, 1fr) var(--kar) minmax(0, 1fr) var(--ais); gap: 8px; align-items: stretch; }
+.hall.zl .hall-body { --ais: 26px; --kar: 64px; gap: 10px; grid-template-columns: var(--ais) max-content var(--kar) max-content var(--ais); }
+.hall-body.no-aisle { --ais: 0px; } .hall-body.no-karpet { --kar: 14px; }
+.hall-aisle { border-radius: 10px; background: #EAE6DC; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: .16em; color: #8A8578; text-transform: uppercase; }
+.hall-side { display: flex; flex-direction: column; min-width: 0; }
+.hall-side .depan { margin-bottom: 12px; }
+.hall-karpet { background: linear-gradient(90deg, #A51C1C, #D32F2F 25%, #D32F2F 75%, #A51C1C); border-radius: 6px; display: flex; flex-direction: column; align-items: center; color: #fff; padding: 10px 0 8px; gap: 8px; }
+.hall-karpet .lbl { flex: 1; writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; font-size: 10.5px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.hall-kamera { border: 1.5px dashed rgba(255,255,255,.9); border-radius: 8px; font-size: 8.5px; line-height: 1.15; padding: 6px 2px; text-align: center; width: calc(100% - 6px); background: rgba(255,255,255,.14); }
+.hall-kamera .ms { font-size: 18px; }
+.sekat { text-align: center; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: #A3A199; padding: 3px 0; margin: 6px 0; border-top: 1px dashed #CFC9BA; border-bottom: 1px dashed #CFC9BA; }
+.hall .blok { padding: 8px 8px 6px; border-radius: 12px; }
+.hall .blok h4 { font-size: 11.5px; margin: 0 0 6px; }
+.hall .brs { display: flex; gap: 3px; justify-content: center; margin-bottom: 3px; }
+.hall .brs .gap { width: 8px; flex-shrink: 0; }
+.hall .seat { flex: 1 1 0; min-width: 26px; max-width: 64px; min-height: 38px; padding: 3px 3px; font-size: 9px; }
+.hall.zl .brs { gap: 4px; } .hall.zl .brs .gap { width: 14px; } .hall.zl .seat { flex: 0 0 64px; max-width: none; min-height: 44px; font-size: 9.5px; padding: 3px 5px; }
+.hall .seat b { font-size: 9px; }
+.hall .blok.sofa .seat { border-radius: 12px 12px 7px 7px; border-bottom-width: 4px; min-height: 42px; }
+.hall-belakang { display: flex; flex-direction: column; align-items: center; }
+.hall-belakang .blok { width: min(100%, 720px); }
+.hall-door { align-self: center; display: flex; align-items: center; gap: 6px; background: #FFF5D6; border: 1.5px solid var(--ink); border-radius: 10px; padding: 6px 16px; font-weight: 700; font-size: 12px; }
+.lay-tbl td { vertical-align: middle; }
+
 /* Scan */
 .scanbox { position: relative; border-radius: 22px; overflow: hidden; background: #111; aspect-ratio: 1 / 1; max-height: 56vh; margin: 0 auto; width: 100%; }
 .scanbox video { width: 100%; height: 100%; object-fit: cover; }

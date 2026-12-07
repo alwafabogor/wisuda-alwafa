@@ -10,7 +10,7 @@ App.page('undangan', async function (view, params) {
   const { ic, pill, kosong } = UI;
   if (App.perluKegiatan(view)) return;
   const KAT = { VVIP: 'Tamu VVIP', VIP: 'Tamu VIP', DOSEN: 'Dosen', UMUM: 'Tamu Umum' }, KATW = { VVIP: 'lilac', VIP: 'yellow', DOSEN: 'sky', UMUM: 'mute' };
-  const LAYANAN = [['HADIR', 'Kehadiran'], ['SNACK', 'Snack'], ['MAKAN', 'Makan'], ['FOTO', 'Foto']];
+  const LAYANAN = [['HADIR', 'Kehadiran + Snack'], ['MAKAN', 'Makan'], ['FOTO', 'Foto']];   // v1.4: hadir & snack satu paket
   const SUDAH = ['Terkirim', 'Konfirmasi', 'Hadir'];
   let D = null, tab = params.tab || 'tamu', fStatus = '', fPJ = null, q = '', halT = 1, pilihT = new Set(), qW = '', pilihW = new Set(), halW = 1, tokenDiminta = false, draf = null;
 
@@ -421,7 +421,7 @@ App.page('undangan', async function (view, params) {
     }
     if (e.target.closest('[data-simpantpl]')) return simpanTemplat();
     if (e.target.closest('[data-simpanpdp]')) {
-      const g = (s) => isiEl.querySelector(s), j = Number(g('[data-pj-n]').value), ly = [...isiEl.querySelectorAll('[data-pj-ly]:checked')].map((x) => x.dataset.pjLy);
+      const g = (s) => isiEl.querySelector(s), j = Number(g('[data-pj-n]').value), ly = [...isiEl.querySelectorAll('[data-pj-ly]:checked')].map((x) => x.dataset.pjLy).reduce((a, x) => a.concat(x === 'HADIR' ? ['HADIR', 'SNACK'] : [x]), []);
       if (j < D.pendamping.jumlah && !(await konfirmasi('Kurangi pendamping dari ' + D.pendamping.jumlah + ' menjadi ' + j + '? Tautan QR pendamping ke-' + (j + 1) + ' dst. yang sudah dibagikan <b>tidak berlaku lagi</b>.', { ya: 'Ya, kurangi', bahaya: true }))) return;
       const r = await API.write('pendamping.atur', { jumlah: j, perWisudawan: g('[data-pj-per]').value === '1', layanan: ly });
       if (r.success) { ambilDraf(); muat(true); }

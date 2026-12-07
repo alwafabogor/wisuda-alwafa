@@ -21,6 +21,7 @@
     { id: 'scan', label: 'Scan QR', icon: 'qr_code_scanner', roles: [SA, KU], flag: 'PETUGAS_SCAN', modul: 'scan' },
     { id: 'rekapscan', label: 'Rekap Scan', icon: 'fact_check', roles: [SA, KU, PG], modul: 'scan' },
     { id: 'checklist', label: 'Checklist Hari-H', icon: 'task_alt', roles: ALL, modul: 'checklist' },
+    { id: 'souvenir', label: 'Souvenir Panitia', icon: 'redeem', roles: ALL, modul: 'souvenir' },   // v1.4: tanda terima souvenir panitia (permanen)
     { id: 'pengumuman', label: 'Pengumuman', icon: 'campaign', roles: ALL, modul: 'pengumuman', grp: 'Komunikasi' },
     { id: 'undangan', label: 'Undangan', icon: 'forward_to_inbox', roles: [SA, KU], flag: 'PJ_TAMU', modul: 'undangan' },   // v1.3: PJ Tamu, undangan wisudawan & QR pendamping
     { id: 'wa', label: 'WhatsApp & CRM', icon: 'forum', roles: [SA, KU], modul: 'notif' },
@@ -181,7 +182,7 @@
           menu.forEach((m) => { if (!PAGES[m.id]) this.muatHalaman(m.id).catch(() => { }); });
           const PF = { dashboard: [['dashboard.get', {}]], master: [['data.list', { tabel: 'Wisudawan' }]], rundown: [['rundown.get', { planId: '' }]], denah: [['denah.get', {}]],
             checklist: [['checklist.get', {}]], keuangan: [['keu.get', {}]], pengumuman: [['pengumuman.list', {}]], urutan: [['urutan.get', {}]], mc: [['mc.render', {}]],
-            rekapscan: [['scan.report', { jenis: 'HADIR' }]], kegiatan: [['kegiatan.list', {}]], galeri: [['galeri.list', {}]], kuisioner: [['kuis.list', {}]], laporan: [['lpj.data', {}]], rekrutmen: [['rekrut.list', {}]], akses: [['akses.get', {}]], wa: [['notif.config', {}], ['kegiatan.variabel', {}]], undangan: [['undangan.data', {}]] };
+            rekapscan: [['scan.report', { jenis: 'HADIR' }]], kegiatan: [['kegiatan.list', {}]], galeri: [['galeri.list', {}]], kuisioner: [['kuis.list', {}]], laporan: [['lpj.data', {}]], rekrutmen: [['rekrut.list', {}]], akses: [['akses.get', {}]], wa: [['notif.config', {}], ['kegiatan.variabel', {}]], undangan: [['undangan.data', {}]], souvenir: [['souvenir.data', {}]] };
           const list = [];
           menu.forEach((m) => { if (m.id !== this.cur) (PF[m.id] || []).forEach((x) => list.push(x.concat([120000]))); });
           SWR.prefetch(list);
